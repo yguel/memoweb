@@ -212,6 +212,47 @@ run says how many it passed over:
 
    2 window(s) in range are switched off and would be skipped
 
+``apply FILE [--dry-run] [--no-snapshot] [DIRECTORY]``
+-------------------------------------------------------
+
+Makes the screen match the session: opens every switched-on window that is
+not open, and closes the browser windows the session does not hold. What is
+open now is captured into ``DIRECTORY`` first — by default
+``sessions/rescue/``, which the library does not list — and nothing is closed
+if that write fails. ``--no-snapshot`` does without the copy entirely, which
+is yours to decide and cannot be undone.
+
+A window already holding what the session asks for is left exactly as it is,
+so applying a session twice changes nothing the second time. A browser window
+whose tabs could not be read is never closed; it is reported instead.
+
+.. code-block:: console
+
+   $ memoweb-cli apply session.json --dry-run
+   would open 3, close 14, leave 11 as they are
+     open   Local lerobot policy training setup
+     open   fast.ai - Making neural nets uncool again
+     open   Partage: Réception (249)
+     close  0x3a00007
+
+``close FILE --windows WHICH [--no-snapshot] [DIRECTORY]``
+-----------------------------------------------------------
+
+Captures, writes a snapshot, and then closes the windows on screen that the
+chosen windows of the session stand for — found by their addresses, so one
+that is not open is simply not missed. ``--windows`` is required: closing
+every window of a session by omission would be too easy.
+
+Unlike ``restore``, this ignores whether a window is switched on. Switching a
+window off is how you say *not this one today*, which is a reason to close
+it, not a reason to spare it.
+
+.. code-block:: console
+
+   $ memoweb-cli close session.json --windows tag:later
+   snapshot written to /home/you/sessions/memoweb-20261207-101502.json
+   closed 6, left 116 open
+
 ``close-all-except DESKTOP [DIRECTORY]``
 -----------------------------------------
 

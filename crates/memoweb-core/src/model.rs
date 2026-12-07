@@ -403,6 +403,45 @@ impl SessionSnapshot {
         return added;
     }
 
+    /// Bring windows over from another session.
+    ///
+    /// They are copied, not moved: the session they came from is left exactly
+    /// as it was, because memoweb has no claim on a file the user did not ask
+    /// to change. Each copy arrives switched on, so what was just brought in
+    /// is part of what a restore reopens, and the names of the desktops it
+    /// sits on come across with it.
+    ///
+    /// Returns how many windows were taken.
+    pub fn take_windows(&mut self, from: &SessionSnapshot, ids: &[u32]) -> usize {
+        let incoming: Vec<BrowserWindow> = from
+            .windows
+            .iter()
+            .filter(|window| return ids.contains(&window.id))
+            .map(|window| {
+                let mut copy = window.clone();
+                // The copy lives in a file from now on: it answers to no
+                // window on screen, whatever the capture it came from saw.
+                copy.native_id = None;
+                copy.origin = WindowOrigin::SessionFileOnly;
+                copy.enabled = true;
+                return copy;
+            })
+            .collect();
+        for desktop in &from.desktops {
+            let wanted = incoming
+                .iter()
+                .any(|window| return window.desktop == Some(desktop.index));
+            let known = self
+                .desktops
+                .iter()
+                .any(|mine| return mine.index == desktop.index);
+            if wanted && !known {
+                self.desktops.push(desktop.clone());
+            }
+        }
+        return self.add_windows(incoming);
+    }
+
     /// Make sure every desktop the windows refer to appears in the layout.
     ///
     /// Keeps [`Self::desktop_name`] meaningful after a merge, without
@@ -601,7 +640,8 @@ impl SessionSnapshot {
     /// Remove a set of windows at once, reporting how many went.
     pub fn remove_windows(&mut self, ids: &[u32]) -> usize {
         let before = self.windows.len();
-        self.windows.retain(|window| return !ids.contains(&window.id));
+        self.windows
+            .retain(|window| return !ids.contains(&window.id));
         return before - self.windows.len();
     }
 

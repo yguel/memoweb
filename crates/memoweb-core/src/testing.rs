@@ -11,7 +11,7 @@
 use std::cell::RefCell;
 use std::collections::BTreeSet;
 
-use crate::model::{Browser, BrowserWindow, Desktop, Geometry, WindowState};
+use crate::model::{Browser, BrowserWindow, Desktop, Geometry, SessionSnapshot, WindowState};
 use crate::ports::{
     BrowserLauncher, Clock, NativeWindow, NativeWindowId, PortError, PortResult, Sleeper,
     TabSource, WindowManager,
@@ -312,6 +312,39 @@ pub fn session_window(id: u32, titles: &[&str]) -> BrowserWindow {
         tags: Vec::new(),
         native_id: None,
     };
+}
+
+/// Build a session out of windows described by the addresses they hold.
+///
+/// Addresses are what two captures are matched by, so a test about matching
+/// has to spell them out rather than let a helper invent them.
+pub fn session_of(windows: &[&[&str]]) -> SessionSnapshot {
+    use crate::model::{Tab, WindowOrigin};
+    let windows = windows
+        .iter()
+        .enumerate()
+        .map(|(position, urls)| {
+            return BrowserWindow {
+                id: position as u32 + 1,
+                browser: Browser::Chrome,
+                desktop: None,
+                geometry: Some(Geometry::new(0, 0, 1280, 800)),
+                state: WindowState::Normal,
+                active_tab: Some(0),
+                tabs: urls
+                    .iter()
+                    .enumerate()
+                    .map(|(index, url)| return Tab::new(index, *url, *url))
+                    .collect(),
+                origin: WindowOrigin::SessionFileOnly,
+                enabled: true,
+                group: None,
+                tags: Vec::new(),
+                native_id: None,
+            };
+        })
+        .collect();
+    return SessionSnapshot::new("2026-12-07T09:00:00+01:00".to_string(), Vec::new(), windows);
 }
 
 /// Ids of a set of windows, for comparing before and after a launch.

@@ -13,18 +13,30 @@ use std::sync::mpsc::{self, Receiver, Sender};
 use std::thread;
 
 use memoweb_core::model::{Desktop, SessionSnapshot};
+use memoweb_core::ports::Clock;
 use memoweb_core::reconcile::Plan;
 use memoweb_core::service::{
     ApplyReport, CloseReport, Progress, RestoreReport, RestoreScope, SessionManager,
 };
 use memoweb_core::store::{self, SnapshotFile};
 use memoweb_core::Config;
-use memoweb_linux::Platform;
+use memoweb_linux::{Platform, SystemClock};
 
 /// Work the interface asks for.
 pub enum Command {
     /// Look at the desktops and the browsers, without writing anything.
     Capture,
+    /// Look at the screen, to work out which windows of a session are open.
+    ///
+    /// Nothing is shown while it runs and nothing is written. The interface
+    /// draws its rows before the answer arrives and settles them when it
+    /// does, so a slow look never holds the window up.
+    CheckScreen,
+    /// Capture what is open now, to set beside the session being edited.
+    ///
+    /// The capture is handed back untouched: a comparison changes nothing by
+    /// itself, and the user decides afterwards what crosses over.
+    CaptureToCompare,
     /// Capture and write a dated snapshot into this directory.
     CaptureAndSave(PathBuf),
     /// Reopen part or all of a snapshot.
@@ -86,6 +98,13 @@ pub enum Command {
         /// The file it came from.
         path: PathBuf,
     },
+    /// Write a second session holding a copy of these windows.
+    SaveCopy {
+        /// What to write; already pruned to what the user asked for.
+        snapshot: Box<SessionSnapshot>,
+        /// The folder the library lists.
+        directory: PathBuf,
+    },
     /// Capture what is open now and add it to an edited session.
     ///
     /// The merged session is returned rather than written, so the user still
@@ -111,6 +130,10 @@ pub enum Event {
     Unavailable(String),
     /// A capture finished.
     Captured(Box<SessionSnapshot>),
+    /// A capture meant for a comparison rather than for the main list.
+    CapturedToCompare(Box<SessionSnapshot>),
+    /// A background look at the screen finished; here is what was open.
+    ScreenChecked(Box<SessionSnapshot>),
     /// A capture was written to disk.
     Saved {
         /// Where it went.
@@ -272,6 +295,23 @@ fn run(commands: Receiver<Command>, events: Sender<Event>, context: egui::Contex
                 }
                 continue;
             }
+            Command::SaveCopy {
+                snapshot,
+                directory,
+            } => {
+                // A copy is a file like any other in the library, so it is
+                // dated like any other. No platform is needed for that,
+                // which is why this sits with the library commands.
+                let stamp = SystemClock.now_file_stamp();
+                match store::save(&snapshot, &directory, &stamp) {
+                    Ok(path) => emit!(Event::LibraryChanged(format!(
+                        "copied to {}",
+                        path.display()
+                    ))),
+                    Err(error) => emit!(Event::Failed(format!("{error}"))),
+                }
+                continue;
+            }
             _ => {}
         }
 
@@ -286,6 +326,17 @@ fn run(commands: Receiver<Command>, events: Sender<Event>, context: egui::Contex
         match command {
             Command::Capture => match manager.capture() {
                 Ok(snapshot) => emit!(Event::Captured(Box::new(snapshot))),
+                Err(error) => emit!(Event::Failed(format!("{error}"))),
+            },
+            // A background look says nothing when it fails: the rows
+            // simply stay as they were, offering both actions.
+            Command::CheckScreen => {
+                if let Ok(snapshot) = manager.capture() {
+                    emit!(Event::ScreenChecked(Box::new(snapshot)));
+                }
+            }
+            Command::CaptureToCompare => match manager.capture() {
+                Ok(snapshot) => emit!(Event::CapturedToCompare(Box::new(snapshot))),
                 Err(error) => emit!(Event::Failed(format!("{error}"))),
             },
             Command::CaptureAndSave(directory) => match manager.capture_and_save(&directory) {
@@ -369,7 +420,8 @@ fn run(commands: Receiver<Command>, events: Sender<Event>, context: egui::Contex
             Command::RefreshLibrary(_)
             | Command::UpdateMetadata { .. }
             | Command::DeleteSession(_)
-            | Command::SaveEdits { .. } => {}
+            | Command::SaveEdits { .. }
+            | Command::SaveCopy { .. } => {}
         }
     }
 }

@@ -81,36 +81,94 @@ you are editing, and the window list gains a tick box for each window:
   again brings it back. **Enable all** and **Disable all** inside a desktop's
   group do the same for every window there at once.
 - **The bin button** takes a window out of the session for good.
+- **↩** and **✖** on a row reopen or close that one window on the desktop,
+  without disturbing the rest. They sit next to the bin button, so one row
+  carries everything that can be done to one window.
+
+  The two are exclusive: a window that is open offers **✖** alone, one that
+  is not offers **↩** alone. A session read from a file cannot say which is
+  which — it was written weeks ago — so memoweb reads the screen in the
+  background the moment you open it, and again whenever it has changed
+  something there. Until that answer lands the rows offer both buttons and
+  the editing row says *reading the screen…*; nothing waits for it, and you
+  can work throughout. The **👁** button beside it reads the screen again
+  and says how many of the session's windows are open.
 - **Add current windows** captures what is open now and appends it to the
   session, so a layout can be grown over several sittings rather than
   captured in one go. Windows are renumbered, and any desktop name the
   capture knows that the session does not is added.
+- **⧉ Copy…** writes a second session holding these windows, or only the ones
+  switched on, and leaves this one exactly as it is. Give the copy a name, or
+  leave the field blank and it shows its date. This is how a long session
+  becomes three short ones without losing the long one.
 
 Changes are held in memory and the row shows **• unsaved** until you press
 **Save changes**, which writes the session back over its own file. Opening
 another session, or pressing **Refresh**, while changes are pending asks
 first.
 
+Undoing a change
+----------------
+
+**Ctrl-Z** undoes the last change to the session, and **Ctrl-Shift-Z** does
+it again; the **↶** and **↷** buttons in the editing row do the same. Thirty
+changes are kept.
+
+What is remembered is the whole session before and after, not the command
+that changed it, so undoing a deletion brings the window back with its
+group, its tags and its place in the list. Undo covers edits to the session:
+it does not reach the desktop, and it will not reopen a window that was
+closed on screen.
+
 Nothing here touches your desktop: editing a session edits a record of a
 layout, not the windows you have open.
 
-Picking several windows
------------------------
+Selecting several windows
+-------------------------
 
 Most of what you want to do to a session you want to do to a dozen windows
-at once, so the list picks like a file manager:
+at once, so the list selects like a file manager.
 
-- **Click** a window to pick it alone. Clicking the only picked window
-  unpicks it.
-- **Shift-click** picks everything from the last window you clicked to this
-  one, in the order the list shows them.
-- **Control-click** adds a window to the picking, or drops it if it was
+**A selection is not the same thing as what is switched on.** Switching a
+window on says *reopen this one next time*, and lives in the file. Selecting
+says *these are the ones I am working on now*, and lives only as long as the
+window is open. That is why a selected window has a tick box of its own, at
+the left of its row, before the one that switches it on.
+
+A selected window is shown by its title being lit. There is no tick box for
+it: the only box on a row is the one that switches the window on, and a
+second box beside it could not be told apart from the first.
+
+- **Click a title** to select that window alone. Clicking the only selected
+  window unselects it.
+- **Shift-click** reaches from the last window you clicked to this one, in
+  the order the list shows them, which is how a run is selected: click the
+  first, shift-click the last.
+- **Control-click** adds a window to the selection, or drops it if it was
   already in.
 
-**Pick all shown** takes everything the filter leaves on screen, which is
-how a whole desktop, group or tag is picked in one go. The bar above the
-list then acts on all of them: enable, disable, group, tag, or reopen just
-those windows.
+Everything that can then be done sits in the **☰ Selection** menu above the
+list, whether or not anything is selected, so the list of what is possible
+is never hidden:
+
+- **Select all shown** takes everything the filter leaves on screen, which
+  is how a whole desktop, group or tag is selected in one go. **Select
+  none** clears the selection.
+- **✔ Enable** and **✖ Disable** switch the selection on or off.
+- **⇄ Toggle** switches each one the other way round, which is how a session
+  is inverted: select everything, toggle, and what was on is off.
+- **⇉ Move to desktop…** says which desktop a restore should put them on.
+  This edits the record, not the screen: the windows will be *reopened*
+  there next time, and nothing moves on your desktop now.
+- **🗑 Remove** takes them out of the session. Ctrl-Z brings them back.
+- **▣ Group…** and **🔖 Tag…** label them.
+- **↩ Open these on screen** and **✖ Close these on screen** act on the
+  browser, under the same save-first rule as everything else that closes.
+- **⧉ Copy the titles** and **⧉ Copy the addresses** put the selection on
+  the clipboard.
+
+An entry that cannot apply is greyed rather than hidden, so the menu reads
+the same every time.
 
 Groups and tags
 ---------------
@@ -183,6 +241,54 @@ Addresses come out one per line, which is what both a mail and a shell
 loop want. Copying a desktop heading is therefore the quickest way to send
 a subject's reading list somewhere memoweb does not reach.
 
+Comparing two sessions
+----------------------
+
+A saved session and the desktop drift apart: windows are opened, others are
+closed, and after a week it is no longer obvious what the file is missing.
+**⚖ Compare…** in the editing row answers that, against what is on screen now
+or against another saved session.
+
+The two sessions are then laid out side by side, the way a diff lays out two
+versions of one file: the one you are reading from on the left, the one you
+are editing on the right, desktop by desktop. A window both sessions hold
+takes one line and is drawn in grey; a window only one of them holds is
+coloured, and the other side of its line is empty. Neither side is drawn
+differently from the other — the only mark is a **🖵** against whichever side
+is what is on screen now, if either is.
+
+The two share no identifier — a window's number means nothing outside the
+file it was written in — so they are paired the way a session is paired with
+the screen, by the addresses their windows hold.
+
+Three controls narrow what is shown:
+
+- **Every window / Only those switched on / Only those switched off** sets
+  which windows either session brings to the comparison. A pair survives
+  even when only one of its two sides is in scope, because half a pair
+  would read as a difference that is not one.
+- **Missing on the left** shows only the lines the left session has nothing
+  on, and **Missing on the right** only those the right has nothing on.
+  Ticking both shows every difference and nothing else; ticking neither
+  shows the whole comparison.
+
+Tick the windows the right session has not got and press **➡ Take these
+into…**. They are copied in, renumbered so they cannot collide, switched on,
+and the name of the desktop they sat on comes with them. **Tick what is
+missing on the right** ticks them all in one go. Only a window the right
+session lacks can be ticked: there is nothing to take across about a window
+it already holds.
+
+Taking a window across copies it. The session on the left is left exactly as
+it was, and memoweb does not write to a file you did not ask it to change.
+The change to the session on the right is held in memory like any other
+edit: it shows **• unsaved**, Ctrl-Z undoes it, and **Save changes** writes
+it.
+
+**🔄 Look again** re-reads the desktop when the comparison was made against
+it, which is the quick way to see what has changed since. **✖ Close the
+comparison** goes back to the window list.
+
 Restoring
 =========
 
@@ -216,6 +322,83 @@ For each window, in turn:
    A restore opens real browser windows and cannot be undone from memoweb.
    Above eight windows it asks for confirmation first and tells you roughly
    how long it will take.
+
+.. warning::
+
+   **If the browser is not running, starting it reopens its own last session
+   too.** memoweb asks the browser to open the windows you selected; a
+   browser that was closed restores everything it had open before, alongside
+   them. The result looks exactly like a restore that ignored your
+   selection. memoweb cannot prevent it — it is the browser's own *continue
+   where you left off* — but it says so in the message area whenever it had
+   to start the browser itself. To keep a selection clean, leave one browser
+   window open, or let the browser finish restoring and then close what you
+   did not want.
+
+Making the screen match a session
+---------------------------------
+
+**Restore** only ever adds: it opens windows and leaves everything else
+alone. **Match the screen to this session**, under it, is the stronger
+request — *make my desktop look like this*:
+
+#. what is open now is captured and written to a snapshot;
+#. nothing goes further if that snapshot could not be written;
+#. every browser window the session does not hold is asked to close;
+#. every switched-on window of the session that is not open is opened.
+
+A window that is already what the session asks for is **left exactly as it
+is**: not closed and reopened, so nothing loses its scroll position or its
+history for nothing. Applying the same session twice therefore changes
+nothing the second time.
+
+Two windows count as the same window when they share half their addresses or
+more, which tolerates a tab opened or closed since the capture without
+mistaking two different windows for one.
+
+Before any of that, what is open now is captured and written to a copy in
+``sessions/rescue/``, and nothing proceeds if that write fails. The copy is
+kept out of the session library, so it does not bury the sessions you named;
+the message area says where it went.
+
+You can decline it. The confirmation carries **Save what is open now first**,
+ticked by default; unticked, nothing at all is written and a window that
+closes cannot be brought back. The choice is remembered for the next
+dialogue. **Save and close the rest** does not offer it: it closes almost
+everything, sight unseen, and the copy is the only way back from that.
+
+**If the browser is not running**, memoweb starts it first — with one window
+of the session — and then waits. A browser that starts reopens its own last
+session, which can be a hundred windows, and comparing before it has finished
+would close windows it is in the middle of bringing back. Once it settles,
+what it brought back is compared with the session like anything else, and
+what the session does not hold is closed. The status area counts the windows
+as they appear, so the wait is visible. Nothing can be known in advance in
+that case, so the confirmation says what will happen rather than how many.
+
+.. warning::
+
+   A browser window whose tabs memoweb could not read is never closed. It is
+   counted apart and left alone: memoweb does not know what it holds, so it
+   is in no position to decide it is unwanted.
+
+The confirmation names the three counts — opened, closed, left as they are —
+and they come from a real comparison with the desktop, not from the session
+alone. A session with every window switched off is refused rather than taken
+to mean *close everything*; that is what the **Close** section is for, and it
+says so.
+
+Closing the windows you picked
+------------------------------
+
+Pick windows in the list, then press **Close these N** in the bar above it.
+The current state is saved first, exactly as for any other close, and then
+those windows are asked to close.
+
+Picked in the live view, a window is closed by its own identifier, so one of
+two windows holding the same pages goes and the other stays. Picked in a
+saved session, it is looked for on screen by its addresses; one that is not
+open is simply not missed.
 
 Why it is slow on purpose
 -------------------------

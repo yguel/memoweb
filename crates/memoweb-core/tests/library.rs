@@ -390,7 +390,11 @@ fn a_selection_can_be_turned_the_other_way_round() {
     off.enabled = false;
     let mut session = snapshot(
         "2026-12-07T10:00:00+01:00",
-        vec![window(1, "First", Some(0)), off, window(3, "Third", Some(1))],
+        vec![
+            window(1, "First", Some(0)),
+            off,
+            window(3, "Third", Some(1)),
+        ],
     );
 
     // A selection that straddles both states keeps its shape: this is not
@@ -426,14 +430,21 @@ fn copying_a_session_can_keep_only_what_is_switched_on() {
     off.enabled = false;
     let mut session = snapshot(
         "2026-12-07T10:00:00+01:00",
-        vec![window(1, "First", Some(0)), off, window(3, "Third", Some(1))],
+        vec![
+            window(1, "First", Some(0)),
+            off,
+            window(3, "Third", Some(1)),
+        ],
     );
     session.name = Some("Robotics reading".to_string());
     session.favourite = true;
 
     let whole = session.copy_of(false);
     assert_eq!(whole.window_count(), 3);
-    assert!(!whole.windows[1].enabled, "the whole copy keeps the pruning");
+    assert!(
+        !whole.windows[1].enabled,
+        "the whole copy keeps the pruning"
+    );
 
     let pruned = session.copy_of(true);
     assert_eq!(pruned.window_count(), 2);
@@ -441,7 +452,10 @@ fn copying_a_session_can_keep_only_what_is_switched_on() {
         pruned.windows.iter().all(|window| return window.enabled),
         "a copy of a selection is the selection"
     );
-    assert_eq!(pruned.name, None, "the name belongs to the file, not the copy");
+    assert_eq!(
+        pruned.name, None,
+        "the name belongs to the file, not the copy"
+    );
     assert!(!pruned.favourite);
     assert_eq!(
         session.window_count(),

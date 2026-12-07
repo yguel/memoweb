@@ -97,6 +97,11 @@ Where files go
    * - ``~/.config/memoweb/sessions/``
      - Saved snapshots, unless you moved them. This is the folder the
        session library lists.
+   * - ``~/.config/memoweb/sessions/rescue/``
+     - Copies written automatically before windows are closed. They are kept
+       apart on purpose: they are safety copies, not sessions you chose to
+       keep, and the library does not list them. Delete them freely — and
+       look in here first if a close took something you wanted.
    * - ``~/.config/google-chrome/*/Sessions/``
      - Chrome's own session files. memoweb **only ever reads** these; see
        :ref:`architecture:Why the session files are never written`.

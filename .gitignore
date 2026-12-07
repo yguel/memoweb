@@ -1,0 +1,16 @@
+# Rust build output
+/target/
+**/*.rs.bk
+
+# Sphinx build output
+/doc/_build/
+
+# Editors
+*.swp
+*~
+.idea/
+.vscode/
+
+# Local snapshots, if anyone saves them inside the repository
+/snapshots/
+memoweb-*.json

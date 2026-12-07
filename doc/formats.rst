@@ -77,7 +77,11 @@ Fields
    * - ``desktops``
      - The desktop layout at capture time, names included.
    * - ``windows[].id``
-     - A number unique within this file, used to refer to a window.
+     - A number unique within this file, used to refer to a window. It is
+       the session's own numbering, not the window manager's, and the next
+       capture numbers again from one: it means nothing outside this file.
+   * - ``windows[].browser``
+     - ``chrome`` or ``firefox``.
    * - ``windows[].desktop``
      - Index of the virtual desktop. Absent when unknown.
    * - ``windows[].state``
@@ -96,11 +100,39 @@ Fields
        group exists only as the name its windows share.
    * - ``windows[].tags``
      - Free labels, sorted and without duplicates. Absent when empty.
+   * - ``tabs[].index``
+     - Position in the tab strip, from zero, in display order.
+   * - ``tabs[].title``
+     - The page title as the browser knew it.
+   * - ``tabs[].pinned``
+     - Whether the tab was pinned.
    * - ``tabs[].url``
      - The address to reopen, already recovered from any extension wrapper.
    * - ``tabs[].wrapped_url``
      - Present only when the address had to be recovered; holds the original
        extension address, for the record.
+
+Reading it with your own tools
+------------------------------
+
+The file is plain, indented JSON and holds nothing transient: no window
+manager identifiers, no file paths, no timestamp other than ``captured_at``.
+Everything memoweb knows about a window is in it, so a session file is a
+usable record on its own.
+
+.. code-block:: console
+
+   $ jq -r '.windows[] | select(.enabled) | .tabs[].url' session.json
+   $ jq -r '.windows[] | "\(.desktop)\t\(.tabs | length)"' session.json
+   $ jq '[.windows[] | select(.group == "Robotics reading")] | length' session.json
+
+A field with nothing to say is left out rather than written as ``null``, so
+read them with a default: ``.name // "untitled"``, ``.enabled // true``,
+``.tags // []``.
+
+Two fields belong to the library rather than to the capture: ``name`` and
+``favourite``. The file is the authority for both, so editing the windows of
+a session never changes them.
 
 Addresses hidden by extensions
 ==============================

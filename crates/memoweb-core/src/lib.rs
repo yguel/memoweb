@@ -42,6 +42,7 @@
 #![allow(unused_braces)]
 #![warn(missing_docs)]
 
+pub mod compare;
 pub mod config;
 pub mod matching;
 pub mod model;

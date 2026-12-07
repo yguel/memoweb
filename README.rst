@@ -91,12 +91,26 @@ windows** appends what is open now, letting a session grow over several
 sittings. Nothing here touches your desktop — you are editing the record of
 a layout, not the windows you have open.
 
-A hundred windows is unusable as a flat list, so they can be picked the way
-a file manager picks files — click, shift-click for a run, control-click to
-add or drop — and then given a **group** (one per window: *Robotics
-reading*) or a **tag** (as many as you like: *today*). Both appear in the
-left panel and act as handles: show only those windows, switch them all off,
-or reopen just that group.
+A hundred windows is unusable as a flat list, so they can be selected the
+way a file manager selects files — click, shift-click for a run,
+control-click to add or drop — and then, from the **Selection** menu,
+switched on, off or over, sent to another desktop, removed, or given a
+**group** (one per window: *Robotics reading*) or a **tag** (as many as you
+like: *today*).
+Both appear in the left panel and act as handles: show only those windows,
+switch them all off, or reopen just that group. **Ctrl-Z** undoes any of it.
+
+**Compare…** lays another session beside the one you are editing — what is on
+screen now, or a second file — side by side and desktop by desktop, the way a
+diff lays out two versions of one file: what both hold in grey, what only one
+holds in colour. Tick what is missing and take it across; the session you
+read from is left exactly as it was.
+
+**Match the screen to this session** goes further than restoring: it opens
+every switched-on window that is not open *and* closes the browser windows
+the session does not hold, after saving what was there. A window already
+holding what the session asks for is left exactly as it is. Picked windows
+can also be closed on their own, under the same save-first rule.
 
 Any text on screen is one right-click away from the clipboard: a title, an
 address, every address on a desktop at once. What you get is the whole
@@ -120,6 +134,8 @@ From the command line
    $ memoweb-cli group snap.json Reading --windows 1,2,5
    $ memoweb-cli tag snap.json today --windows group:Reading
    $ memoweb-cli restore snap.json --windows tag:today
+   $ memoweb-cli apply snap.json --dry-run                # what it would change
+   $ memoweb-cli close snap.json --windows tag:later      # saves first
 
 The library commands touch only the files, so they need neither X11 nor a
 browser.
