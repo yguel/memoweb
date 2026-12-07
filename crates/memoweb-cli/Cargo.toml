@@ -1,0 +1,23 @@
+[package]
+name = "memoweb-cli"
+description = "Headless command line front end for memoweb, used for diagnostics and scripting."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+
+[[bin]]
+name = "memoweb-cli"
+path = "src/main.rs"
+
+[dependencies]
+memoweb-core = { path = "../memoweb-core" }
+memoweb-linux = { path = "../memoweb-linux" }
+anyhow.workspace = true
+env_logger.workspace = true
+log.workspace = true
+# Only to restore the default SIGPIPE handling; see main().
+libc.workspace = true
+serde_json.workspace = true

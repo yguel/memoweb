@@ -1,0 +1,3 @@
+# Build the manual with:  python3 -m pip install -r doc/requirements.txt
+sphinx>=7.0
+sphinx-rtd-theme>=2.0

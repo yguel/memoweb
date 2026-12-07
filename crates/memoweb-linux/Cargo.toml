@@ -1,0 +1,20 @@
+[package]
+name = "memoweb-linux"
+description = "Linux adapters for memoweb: X11/EWMH window management and Chrome session reading."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+
+[dependencies]
+memoweb-core = { path = "../memoweb-core" }
+x11rb.workspace = true
+time.workspace = true
+log.workspace = true
+directories.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+anyhow.workspace = true

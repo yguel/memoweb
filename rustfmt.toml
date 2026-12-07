@@ -1,0 +1,6 @@
+# Keep the default Rust style; only the essentials are pinned so that
+# `cargo fmt` is reproducible across toolchains.
+edition = "2021"
+max_width = 100
+newline_style = "Unix"
+use_field_init_shorthand = true

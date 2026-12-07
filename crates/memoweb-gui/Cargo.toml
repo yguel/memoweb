@@ -1,0 +1,21 @@
+[package]
+name = "memoweb-gui"
+description = "Graphical front end for memoweb, built with egui and eframe."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+
+[[bin]]
+name = "memoweb"
+path = "src/main.rs"
+
+[dependencies]
+memoweb-core = { path = "../memoweb-core" }
+memoweb-linux = { path = "../memoweb-linux" }
+env_logger.workspace = true
+log.workspace = true
+eframe = "0.38.0"
+egui = "0.38.0"

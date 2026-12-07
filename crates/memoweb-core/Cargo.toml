@@ -1,0 +1,22 @@
+[package]
+name = "memoweb-core"
+description = "Platform-independent core of the browser session manager: data model, SNSS decoding, URL unwrapping, and session orchestration."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+
+# IMPORTANT: this crate must stay free of GUI and windowing dependencies.
+# No eframe/egui, no x11rb, no winit. See CLAUDE.md ("Architecture rules").
+[dependencies]
+thiserror.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+log.workspace = true
+percent-encoding.workspace = true
+form_urlencoded.workspace = true
+
+[dev-dependencies]
+anyhow.workspace = true

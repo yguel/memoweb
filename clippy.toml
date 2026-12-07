@@ -1,0 +1,5 @@
+# Workspace-wide clippy configuration.
+# The lint levels themselves live in each crate root, see CLAUDE.md
+# ("Code style"): implicit_return is denied, so every value-returning
+# expression must use an explicit `return`.
+avoid-breaking-exported-api = false
